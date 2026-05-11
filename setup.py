@@ -6,7 +6,7 @@ README = (HERE / 'README.md').read_text()
 
 setup(
     name='osl-manual-ica',
-    version='0.2.0',
+    version='0.3.0',
     description=(
         'Manual ICA review with an interactive HTML page for osl-ephys / '
         'MNE-Python preprocessing pipelines.'

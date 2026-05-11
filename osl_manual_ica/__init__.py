@@ -26,4 +26,4 @@ from .ica import manual_ica
 from .io import parse_label_txt, parse_bads_txt
 
 __all__ = ['manual_ica', 'parse_label_txt', 'parse_bads_txt']
-__version__ = '0.2.0'
+__version__ = '0.3.0'
