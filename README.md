@@ -8,12 +8,12 @@ A small add-on to [osl-ephys](https://github.com/OHBA-analysis/osl-ephys) for
 
 1. Fits an ICA decomposition of the raw data.
 2. Renders a per-IC SVG (topomap, segment image + ERP, spectrum, variance
-   scatter, full timecourse) plus per-window zoom strips and a "clean"
-   strip per supplementary channel (ECG/EOG/EMG).
+   scatter, full timecourse) plus per-window zoom strips.
 3. Writes two HTML review pages per subject:
    * **`single_ic.html`** — deep-dive view of one IC at a time.
    * **`between_ic.html`** — five-IC compare view with the supp-channel
-     traces above for side-by-side artefact spotting.
+     traces (ECG/EOG/EMG) for side-by-side artefact spotting. Only zoomed
+     strips and topomap are included in this view.
 4. Auto-flags candidates based on ECG (CTPS), EOG (z-score) and (optionally)
    gradient-artefact harmonics, but never auto-removes anything — labels are
    set by you in the browser.
@@ -65,12 +65,12 @@ from osl_ephys.preprocessing import run_proc_chain
 from osl_manual_ica import manual_ica
 
 def init(dataset, userargs):
-    dataset['subject'] = userargs['subject_id']   # one per call
+    dataset['subject'] = "sub-001"   # required for manual_ica
     return dataset
 
 config = {
     'preproc': [
-        {'init': {'subject_id': 'sub-001'}},
+        {'init': {}},
         # ... your usual filtering / bad-segment detection stages ...
         {'manual_ica': {
             'n_components': 0.999,
@@ -84,10 +84,8 @@ run_proc_chain(config, infile='sub-001_raw.fif',
                extra_funcs=[init, manual_ica])
 ```
 
-If you're using `run_proc_batch` over many subjects, pass the per-subject
-ID via the `subjects=` argument (osl-ephys's standard mechanism) and have
-`init` pull it from `userargs` accordingly. semp users get this for free —
-its `initialize` extra_func already populates `dataset['subject']`.
+If you're using `run_proc_batch` over many subjects, parse the subject name
+from mne dataset\[\'raw\'\].filenames\[0\], and specify it in init.
 
 **`outdir` resolution** (it *is* batch-constant, so userargs is fine):
 
@@ -130,7 +128,6 @@ osl-ica-review 8000                       # or: python -m osl_manual_ica.review_
 The server binds to `127.0.0.1` (loopback) by default — the save endpoints
 write files inside cwd, so this is the right default on a shared host. Pass
 `--host 0.0.0.0` if you really want to expose the page on the network.
-Path-traversal POSTs (e.g. `/../etc/save_label`) are rejected with HTTP 403.
 
 If autosave fails (server down, dropped connection, …) the page shows a
 sticky red banner with two **Download …** buttons so you can grab a local
@@ -154,7 +151,7 @@ across page reloads and view toggles.
 
 ## Apply your decisions
 
-`label.txt` is plain text (`ICnnn: good|bad|unsure|unlabeled`); `bads.txt`
+`label.txt` is plain text (`ICxxx: good|bad|unsure|unlabeled`); `bads.txt`
 is `<start>\t<end>` floats (recording-relative seconds). The package ships
 the canonical parsers — use these instead of rolling your own regex:
 
